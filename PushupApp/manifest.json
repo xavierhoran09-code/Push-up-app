@@ -1,0 +1,25 @@
+{
+  "short_name": "PushUps",
+  "name": "Daily Push-Up Challenge",
+  "description": "Daily random target pushup habit streak tracking app.",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "index.html",
+  "background_color": "#121214",
+  "theme_color": "#121214",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "categories": ["fitness", "sports", "utilities"]
+}

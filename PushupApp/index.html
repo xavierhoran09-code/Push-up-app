@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Daily Push-Up Challenge</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A premium, progressive web app for tracking your daily push-up challenge. Build habits, track streaks, unlock achievements, and visualize statistics completely offline.">
+  <meta name="theme-color" content="#121214">
+  
+  <!-- Mobile & PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="theme-dark">
+  <!-- Audio Context Activator & Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+  
+  <!-- App Container -->
+  <div class="app-container">
+    
+    <!-- Top Header Bar -->
+    <header class="app-header">
+      <div class="header-logo">
+        <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 15h-2v4h2v-4zM8 15H6v4h2v-4zM2 9h20M5 9V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M12 3v6" />
+        </svg>
+        <h1>PushUp<span>Challenge</span></h1>
+      </div>
+      <div class="header-actions">
+        <button id="pwa-install-btn" class="icon-btn tooltip" aria-label="Install App" style="display: none;">
+          <span class="tooltiptext">Install App</span>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        </button>
+        <button id="mute-toggle-btn" class="icon-btn tooltip" aria-label="Mute Sounds">
+          <span class="tooltiptext">Mute Sounds</span>
+          <svg id="volume-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Content Area -->
+    <main class="app-content">
+      
+      <!-- PAGE: DASHBOARD -->
+      <section id="view-dashboard" class="app-view active-view" aria-hidden="false">
+        
+        <!-- Challenge Header Card -->
+        <div class="dashboard-challenge-card glass-panel fade-in">
+          <div class="challenge-accent-glow"></div>
+          <div class="card-meta">
+            <span class="badge" id="challenge-date-str">TODAY'S TASK</span>
+            <span class="streak-mini-badge">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17.66 11.57a8 8 0 0 1-11.32 0A8 8 0 0 1 5 6.07L12 1l7 5.07a8 8 0 0 1-1.34 5.5z"/></svg>
+              <span id="mini-streak-val">0</span> Day Streak
+            </span>
+          </div>
+          
+          <div class="challenge-main-display">
+            <h2>Today's Challenge</h2>
+            <div class="challenge-number-container">
+              <span class="challenge-number" id="challenge-target-num">50</span>
+              <span class="challenge-unit">Pushups</span>
+            </div>
+          </div>
+
+          <div class="quote-container">
+            <p id="motivational-quote">"The only bad workout is the one that didn't happen."</p>
+          </div>
+        </div>
+
+        <!-- Circular Tracker & Manual Counter -->
+        <div class="tracker-section fade-in" style="animation-delay: 0.1s;">
+          <div class="progress-ring-wrapper">
+            <svg class="progress-ring" viewBox="0 0 120 120">
+              <circle class="progress-ring-bg" cx="60" cy="60" r="50"></circle>
+              <circle id="progress-ring-fill" class="progress-ring-fill" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="progress-text-center">
+              <span class="completed-count" id="current-completed-val">0</span>
+              <span class="separator">/</span>
+              <span class="target-count" id="current-target-val">50</span>
+              <span class="progress-percent" id="current-percent-val">0%</span>
+            </div>
+          </div>
+          
+          <div class="remaining-indicator">
+            <span id="remaining-text">Remaining: 50 pushups</span>
+          </div>
+
+          <div class="counter-control-panel">
+            <div class="modifier-buttons">
+              <button id="btn-add-1" class="btn count-btn ripple">+1</button>
+              <button id="btn-add-5" class="btn count-btn ripple">+5</button>
+              <button id="btn-add-10" class="btn count-btn ripple">+10</button>
+            </div>
+            <div class="utility-buttons">
+              <button id="btn-undo" class="btn util-btn" aria-label="Undo last count">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                <span>Undo</span>
+              </button>
+              <button id="btn-reset" class="btn util-btn text-danger" aria-label="Reset target progress">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Big Completion Action Button -->
+        <div class="action-section fade-in" style="animation-delay: 0.2s;">
+          <button id="btn-complete-challenge" class="btn btn-primary btn-large glow-btn ripple" disabled>
+            <div class="btn-content">
+              <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Complete Today's Challenge</span>
+            </div>
+          </button>
+          <p class="complete-helper-text" id="completion-helper-msg">Complete remaining pushups to unlock completion.</p>
+        </div>
+
+        <!-- Mini Stats Grid -->
+        <div class="dashboard-mini-stats grid-2-col fade-in" style="animation-delay: 0.3s;">
+          <div class="glass-panel stat-mini-card">
+            <span class="label">Total Pushups</span>
+            <span class="val" id="mini-stat-total-pushups">0</span>
+          </div>
+          <div class="glass-panel stat-mini-card">
+            <span class="label">Longest Streak</span>
+            <span class="val"><span id="mini-stat-longest-streak">0</span>d</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE: HISTORY & CALENDAR -->
+      <section id="view-history" class="app-view" aria-hidden="true">
+        <div class="view-header">
+          <h2>Challenge History</h2>
+          <p class="subtitle">Review workouts and consistency calendar</p>
+        </div>
+
+        <!-- Monthly Calendar Card -->
+        <div class="calendar-wrapper glass-panel fade-in">
+          <div class="calendar-header-nav">
+            <button id="cal-prev-month" class="icon-btn-small" aria-label="Previous Month">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <h3 id="calendar-month-year-label">July 2026</h3>
+            <button id="cal-next-month" class="icon-btn-small" aria-label="Next Month">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          
+          <div class="calendar-week-days">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          <div class="calendar-days-grid" id="calendar-days-grid">
+            <!-- Dynamically populated -->
+          </div>
+          
+          <div class="calendar-legend">
+            <div class="legend-item"><span class="legend-dot completed"></span><span>Completed</span></div>
+            <div class="legend-item"><span class="legend-dot missed"></span><span>Incomplete</span></div>
+            <div class="legend-item"><span class="legend-dot future"></span><span>Future</span></div>
+          </div>
+        </div>
+
+        <!-- History Log Section -->
+        <div class="history-log-section fade-in" style="animation-delay: 0.1s;">
+          <div class="section-title-bar">
+            <h3>Completion Logs</h3>
+            <div class="search-bar-wrapper">
+              <input type="text" id="history-search-input" placeholder="Search logs (e.g. 50, Sunday)..." aria-label="Search historical pushup completions">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+          </div>
+
+          <!-- History Filter Tabs -->
+          <div class="history-filter-tabs">
+            <button class="filter-tab active" data-filter="all">All</button>
+            <button class="filter-tab" data-filter="week">This Week</button>
+            <button class="filter-tab" data-filter="month">This Month</button>
+            <button class="filter-tab" data-filter="year">This Year</button>
+          </div>
+
+          <div class="history-log-list" id="history-log-list">
+            <!-- Dynamically populated logs -->
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: STATISTICS -->
+      <section id="view-statistics" class="app-view" aria-hidden="true">
+        <div class="view-header">
+          <h2>Your Progress</h2>
+          <p class="subtitle">Deep dive analytics and visual statistics</p>
+        </div>
+
+        <!-- Main Stats Grid -->
+        <div class="stats-overview-grid grid-2-col fade-in">
+          <div class="glass-panel stat-large-card">
+            <span class="label">Current Streak</span>
+            <div class="val-group">
+              <span class="stat-number animate-num" id="stat-current-streak">0</span>
+              <span class="stat-unit">Days</span>
+            </div>
+            <span class="trend positive" id="stat-streak-msg">Keep it up!</span>
+          </div>
+
+          <div class="glass-panel stat-large-card">
+            <span class="label">Longest Streak</span>
+            <div class="val-group">
+              <span class="stat-number animate-num" id="stat-longest-streak">0</span>
+              <span class="stat-unit">Days</span>
+            </div>
+            <span class="trend" id="stat-longest-streak-date">Your absolute best</span>
+          </div>
+
+          <div class="glass-panel stat-large-card">
+            <span class="label">Total Completions</span>
+            <div class="val-group">
+              <span class="stat-number animate-num" id="stat-total-completed-days">0</span>
+              <span class="stat-unit">Days</span>
+            </div>
+            <span class="trend" id="stat-completion-pct-text">0% completion rate</span>
+          </div>
+
+          <div class="glass-panel stat-large-card">
+            <span class="label">Total Pushups</span>
+            <div class="val-group">
+              <span class="stat-number animate-num" id="stat-total-pushups">0</span>
+              <span class="stat-unit">Reps</span>
+            </div>
+            <span class="trend" id="stat-average-pushups">Avg: 0 reps / active day</span>
+          </div>
+        </div>
+
+        <!-- Progress Chart (Past 30 Days) -->
+        <div class="graph-card glass-panel fade-in" style="animation-delay: 0.1s;">
+          <div class="graph-header">
+            <h3>Pushups Volume (Past 30 Days)</h3>
+            <span class="stat-unit">Reps completed</span>
+          </div>
+          <div class="chart-canvas-container">
+            <svg id="stats-chart" class="stats-svg-chart" viewBox="0 0 600 240">
+              <!-- Dynamically populated SVG Chart -->
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: ACHIEVEMENTS -->
+      <section id="view-achievements" class="app-view" aria-hidden="true">
+        <div class="view-header">
+          <h2>Badges & Achievements</h2>
+          <p class="subtitle">Complete milestones to unlock badges</p>
+        </div>
+
+        <div class="achievements-summary glass-panel fade-in">
+          <div class="summary-info">
+            <h3>Unlock Progress</h3>
+            <span id="achievement-unlocked-ratio">0 of 7 Unlocked</span>
+          </div>
+          <div class="progressbar-track">
+            <div id="achievement-progress-bar" class="progressbar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="achievements-list-grid" id="achievements-list-grid">
+          <!-- Dynamically populated items -->
+        </div>
+      </section>
+
+      <!-- PAGE: SETTINGS -->
+      <section id="view-settings" class="app-view" aria-hidden="true">
+        <div class="view-header">
+          <h2>Settings</h2>
+          <p class="subtitle">Customize notifications, range preferences, and themes</p>
+        </div>
+
+        <div class="settings-sections-list fade-in">
+          <!-- SECTION: Challenge Customization -->
+          <div class="settings-group glass-panel">
+            <h3>Challenge Setup</h3>
+            <div class="setting-item-control">
+              <div class="label-group">
+                <label for="settings-min-pushups">Minimum Daily Target</label>
+                <span class="helper">Lower bound for challenge generation</span>
+              </div>
+              <input type="number" id="settings-min-pushups" min="5" max="300" value="25">
+            </div>
+            <div class="setting-item-control">
+              <div class="label-group">
+                <label for="settings-max-pushups">Maximum Daily Target</label>
+                <span class="helper">Upper bound for challenge generation</span>
+              </div>
+              <input type="number" id="settings-max-pushups" min="5" max="300" value="80">
+            </div>
+            <button id="btn-generate-new-challenge" class="btn btn-outline" style="margin-top: 15px; width: 100%;">
+              Re-generate Today's Challenge (New Range)
+            </button>
+          </div>
+
+          <!-- SECTION: Themes & Sounds -->
+          <div class="settings-group glass-panel">
+            <h3>Preferences</h3>
+            <div class="setting-item-control">
+              <div class="label-group">
+                <label for="settings-theme-select">Visual Theme</label>
+                <span class="helper">Select UI style interface</span>
+              </div>
+              <select id="settings-theme-select">
+                <option value="theme-dark">Dark Mode</option>
+                <option value="theme-light">Light Mode</option>
+                <option value="theme-amoled">AMOLED Black</option>
+              </select>
+            </div>
+            <div class="setting-item-control">
+              <div class="label-group">
+                <label>Sound Effects</label>
+                <span class="helper">Enable complete and unlock clicks</span>
+              </div>
+              <label class="switch-toggle">
+                <input type="checkbox" id="settings-sound-toggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- SECTION: Reminders -->
+          <div class="settings-group glass-panel">
+            <h3>Daily Notifications</h3>
+            <div class="setting-item-control">
+              <div class="label-group">
+                <label>Enable Reminders</label>
+                <span class="helper">Receive push updates on challenges</span>
+              </div>
+              <label class="switch-toggle">
+                <input type="checkbox" id="settings-notification-toggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item-control" id="notification-time-row">
+              <div class="label-group">
+                <label for="settings-notification-time">Reminder Time</label>
+                <span class="helper">When to send daily challenge reminder</span>
+              </div>
+              <input type="time" id="settings-notification-time" value="19:00">
+            </div>
+          </div>
+
+          <!-- SECTION: Data Management -->
+          <div class="settings-group glass-panel">
+            <h3>Backup & Storage</h3>
+            <div class="settings-action-row">
+              <button id="btn-export-data" class="btn btn-outline">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                <span>Export Data (JSON)</span>
+              </button>
+              <button id="btn-import-trigger" class="btn btn-outline">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5-5 5 5M12 15V3"/></svg>
+                <span>Import Data (JSON)</span>
+              </button>
+              <input type="file" id="file-import-input" accept=".json" style="display: none;">
+            </div>
+            
+            <div class="data-reset-buttons">
+              <button id="btn-reset-achievements" class="btn btn-text text-danger">Reset Achievements Only</button>
+              <button id="btn-reset-all" class="btn btn-text text-danger">Reset All Progress Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+    </main>
+
+    <!-- Bottom Nav Bar -->
+    <nav class="app-nav-bar">
+      <button class="nav-item active" data-target="view-dashboard" aria-label="Dashboard">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9"></rect>
+          <rect x="14" y="3" width="7" height="5"></rect>
+          <rect x="14" y="12" width="7" height="9"></rect>
+          <rect x="3" y="16" width="7" height="5"></rect>
+        </svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-target="view-history" aria-label="Calendar History">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>History</span>
+      </button>
+      <button class="nav-item" data-target="view-statistics" aria-label="Analytics Statistics">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Stats</span>
+      </button>
+      <button class="nav-item" data-target="view-achievements" aria-label="Unlocked Badges">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+        </svg>
+        <span>Badges</span>
+      </button>
+      <button class="nav-item" data-target="view-settings" aria-label="Settings Preference">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- POPUP: Day Details Dialogue -->
+  <div id="day-dialogue-overlay" class="popup-overlay" aria-hidden="true" style="display: none;">
+    <div class="popup-modal glass-panel popup-scale">
+      <div class="popup-header">
+        <h3 id="dialogue-date-title">Date Details</h3>
+        <button id="btn-close-dialogue" class="icon-btn-small" aria-label="Close dialogue">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="popup-body">
+        <div class="dialogue-detail-row">
+          <span class="lbl">Challenge Target:</span>
+          <span class="val" id="dialogue-target-pushups">-</span>
+        </div>
+        <div class="dialogue-detail-row">
+          <span class="lbl">Completed Reps:</span>
+          <span class="val" id="dialogue-completed-pushups">-</span>
+        </div>
+        <div class="dialogue-detail-row">
+          <span class="lbl">Status:</span>
+          <span id="dialogue-completion-status" class="status-badge">-</span>
+        </div>
+        <div class="dialogue-detail-row" id="dialogue-time-completed-row">
+          <span class="lbl">Completed At:</span>
+          <span class="val" id="dialogue-time-completed">-</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST ALERTS: Custom Success / Notifications -->
+  <div id="toast-notification-container"></div>
+  
+  <!-- Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>
